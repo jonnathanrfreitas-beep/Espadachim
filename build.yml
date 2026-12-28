@@ -1,0 +1,29 @@
+name: Criar APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair o zip, se o projeto foi enviado compactado
+        run: |
+          if [ ! -f settings.gradle ]; then
+            unzip -q -o "$(ls *.zip | head -n1)" -d .
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Compilar
+        run: gradle assembleDebug --no-daemon
+      - name: Renomear
+        run: cp app/build/outputs/apk/debug/app-debug.apk DueloAoLuar.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DueloAoLuar-apk
+          path: DueloAoLuar.apk
